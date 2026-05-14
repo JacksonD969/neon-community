@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مجتمع سيناريوهات النيون</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050510;
+            --card: #0f0f25;
+            --neon: #ffaa00;
+            --neon2: #ff00ff;
+            --text: #e0e0e0;
+            --input-bg: #1a1a35;
+            --border: #333;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container { width: 100%; max-width: 900px; margin: auto; }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(6px);
+        }
+        .modal {
+            background: var(--card);
+            border: 2px solid var(--neon);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 0 40px rgba(255,170,0,0.3);
+            text-align: center;
+        }
+        .modal h2 { color: var(--neon); margin-bottom: 15px; }
+        .modal p { margin: 10px 0; font-size: 0.95rem; line-height: 1.7; }
+        .modal input, .modal textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: white;
+            border-radius: 30px;
+            font-family: 'Cairo';
+            font-size: 1rem;
+            text-align: center;
+        }
+        .modal textarea { border-radius: 16px; resize: vertical; text-align: right; }
+        .btn {
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 30px;
+            border: 2px solid var(--neon);
+            background: transparent;
+            color: var(--neon);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        .btn:hover { background: var(--neon); color: #000; box-shadow: 0 0 25px var(--neon); }
+        .btn.small { padding: 6px 16px; font-size: 0.85rem; }
+        .btn.upload { border-color: var(--neon2); color: var(--neon2); }
+        .btn.upload:hover { background: var(--neon2); color: #000; box-shadow: 0 0 25px var(--neon2); }
+        .btn.close-btn { background: transparent; border: 1px solid #555; color: #aaa; padding: 4px 10px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; }
+        .btn.close-btn:hover { background: #333; color: white; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        header h1 { color: var(--neon); text-shadow: 0 0 15px var(--neon); }
+        .user-area { display: flex; align-items: center; gap: 10px; }
+        .user-badge { background: #1e1e45; padding: 6px 16px; border-radius: 20px; border: 1px solid var(--neon); }
+        .stats-badge { background: #2a2a45; padding: 4px 14px; border-radius: 20px; border: 1px solid #555; color: #ccc; }
+
+        .stories-grid { display: flex; flex-direction: column; gap: 20px; }
+        .story-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #333;
+            transition: 0.3s;
+        }
+        .story-card:hover { border-color: var(--neon); box-shadow: 0 0 15px rgba(255,170,0,0.1); }
+        .story-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .story-title { font-size: 1.3rem; font-weight: 700; color: var(--neon); }
+        .story-author { font-size: 0.8rem; color: #aaa; }
+        .story-meta { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.85rem; color: #ccc; }
+        .story-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .emoji-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+        .emoji-btn.active { background: #2a2a50; box-shadow: 0 0 8px var(--neon); }
+        .emoji-count { font-size: 0.8rem; margin-right: 2px; color: #aaa; }
+        .download-btn { background: #1e1e45; border: 1px solid #555; color: white; padding: 6px 15px; border-radius: 20px; cursor: pointer; }
+        .download-btn:hover { background: #2a2a60; }
+
+        .comments-section {
+            margin-top: 15px;
+            border-top: 1px solid #333;
+            padding-top: 12px;
+        }
+        .comments-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .comment { background: #1a1a30; padding: 8px 12px; border-radius: 8px; margin: 6px 0; font-size: 0.9rem; }
+        .comment strong { color: var(--neon2); }
+        .comment-input { display: flex; gap: 8px; margin-top: 10px; }
+        .comment-input input {
+            flex: 1;
+            padding: 8px 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: white;
+            border-radius: 20px;
+            font-family: 'Cairo';
+        }
+
+        @media (max-width: 600px) {
+            header { flex-direction: column; text-align: center; }
+            .story-actions { justify-content: center; }
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- نافذة الترحيب -->
+    <div class="overlay" id="welcomeOverlay">
+        <div class="modal">
+            <h2>🌐 مرحباً بك في مجتمع سيناريوهات النيون</h2>
+            <p>هنا يمكنك مشاركة قصصك التفاعلية مع العالم، وتحميل قصص الآخرين.<br>
+            <strong>القوانين:</strong> لا ترفع محتوى مسيئاً، احترم الجميع، ولا تنتحل شخصيات.</p>
+            <input type="text" id="usernameInput" placeholder="أدخل اسمك الذي سيظهر للجميع..." maxlength="20">
+            <button class="btn" id="enterBtn">🚀 دخول المجتمع</button>
+        </div>
+    </div>
+
+    <!-- مودال رفع قصة -->
+    <div class="overlay hidden" id="uploadModal">
+        <div class="modal">
+            <h2>📤 رفع قصة جديدة</h2>
+            <input type="text" id="modalStoryName" placeholder="اسم القصة...">
+            <input type="file" id="modalJsonFile" accept=".json" style="display:none;">
+            <button class="btn upload" onclick="document.getElementById('modalJsonFile').click()">📁 اختر ملف JSON</button>
+            <span id="fileNameDisplay" style="display:block; margin:5px 0; color:#aaa;"></span>
+            <textarea id="modalDescription" placeholder="أضف تعليقاً أو وصفاً (اختياري)..." rows="3"></textarea>
+            <button class="btn" id="submitUploadBtn">🚀 نشر القصة</button>
+            <button class="btn" id="closeUploadModal" style="margin-top:10px;">إلغاء</button>
+        </div>
+    </div>
+
+    <div class="container" id="mainContent" style="display:none;">
+        <header>
+            <h1>🌐 مجتمع النيون <span class="stats-badge" id="storiesCount">0 قصة</span></h1>
+            <div class="user-area">
+                <span class="user-badge" id="displayUsername"></span>
+                <button class="btn small" id="changeNameBtn">تغيير الاسم</button>
+                <button class="btn upload" id="openUploadBtn">📤 رفع قصة جديدة</button>
+            </div>
+        </header>
+        <div class="stories-grid" id="storiesGrid"></div>
+    </div>
+
+    <script>
+        // ========== الإعدادات ==========
+        const API_URL = window.location.origin; // نفس السيرفر
+        let currentUsername = localStorage.getItem('community_username') || '';
+
+        // ========== دوال API ==========
+        async function fetchStories() {
+            const res = await fetch(`${API_URL}/api/stories`);
+            return res.json();
+        }
+
+        async function uploadStory(name, author, data) {
+            const res = await fetch(`${API_URL}/api/stories`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, author, data })
+            });
+            return res.json();
+        }
+
+        async function addCommentApi(storyId, user, text) {
+            const res = await fetch(`${API_URL}/api/stories/${storyId}/comments`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user, text })
+            });
+            return res.json();
+        }
+
+        async function toggleReactionApi(storyId, username, type) {
+            const res = await fetch(`${API_URL}/api/stories/${storyId}/reactions`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, type })
+            });
+            return res.json();
+        }
+
+        // ========== واجهة المستخدم ==========
+        let stories = [];
+        let userReactions = {};
+
+        // تحميل القصص وعرضها
+        async function loadAndRender() {
+            stories = await fetchStories();
+            // جلب تفاعلات المستخدم الحالي (نحتاج لتخزينها محلياً أو استقبالها مع القصص)
+            // سنبسط: نحتفظ بها محلياً بالتوازي مع السيرفر، وعند التحديث نستقبل من السيرفر
+            renderStories();
+        }
+
+        function renderStories() {
+            document.getElementById('storiesCount').textContent = stories.length + ' قصة';
+            if (stories.length === 0) {
+                document.getElementById('storiesGrid').innerHTML = '<p style="text-align:center; color:#aaa;">لا توجد قصص بعد.</p>';
+                return;
+            }
+            stories.sort((a,b) => b.id - a.id);
+            document.getElementById('storiesGrid').innerHTML = stories.map(story => {
+                const r = story.reactions;
+                return `
+                <div class="story-card">
+                    <div class="story-header">
+                        <span class="story-title">${story.name}</span>
+                        <span class="story-author">${story.author} • ${new Date(story.uploadedAt).toLocaleString('ar-EG')}</span>
+                    </div>
+                    <div class="story-meta">
+                        <span>📊 ${story.data.levels.length} مرحلة</span>
+                        <span>💬 ${story.comments.length} تعليق</span>
+                    </div>
+                    <div class="story-actions">
+                        <button class="emoji-btn ${hasReacted(story.id, 'like') ? 'active' : ''}" onclick="handleReaction(${story.id}, 'like')">👍 <span class="emoji-count">${r.like}</span></button>
+                        <button class="emoji-btn ${hasReacted(story.id, 'love') ? 'active' : ''}" onclick="handleReaction(${story.id}, 'love')">❤️ <span class="emoji-count">${r.love}</span></button>
+                        <button class="emoji-btn ${hasReacted(story.id, 'wow') ? 'active' : ''}" onclick="handleReaction(${story.id}, 'wow')">😮 <span class="emoji-count">${r.wow}</span></button>
+                        <button class="emoji-btn ${hasReacted(story.id, 'sad') ? 'active' : ''}" onclick="handleReaction(${story.id}, 'sad')">😢 <span class="emoji-count">${r.sad}</span></button>
+                        <button class="emoji-btn ${hasReacted(story.id, 'clap') ? 'active' : ''}" onclick="handleReaction(${story.id}, 'clap')">👏 <span class="emoji-count">${r.clap}</span></button>
+                        <button class="download-btn" onclick="downloadStory(${story.id})">📥 تحميل</button>
+                        <button class="btn small" onclick="toggleComments(${story.id})">💬 تعليقات</button>
+                    </div>
+                    <div class="comments-section" id="comments-${story.id}" style="display:none;">
+                        <div class="comments-header">
+                            <span style="color:var(--neon);">التعليقات</span>
+                            <button class="btn close-btn" onclick="toggleComments(${story.id})">✕ إغلاق</button>
+                        </div>
+                        ${story.comments.map(c => `<div class="comment"><strong>${c.user}:</strong> ${c.text} <span style="font-size:0.7rem;color:#777;">${new Date(c.time).toLocaleString('ar-EG')}</span></div>`).join('')}
+                        <div class="comment-input">
+                            <input type="text" id="commentInput-${story.id}" placeholder="اكتب تعليقاً...">
+                            <button class="btn small" onclick="submitComment(${story.id})">إرسال</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // تفاعلات مؤقتة محلياً لحفظ حالة المستخدم
+        function hasReacted(storyId, type) {
+            if (!userReactions[currentUsername]) return false;
+            return userReactions[currentUsername][storyId] && userReactions[currentUsername][storyId][type];
+        }
+
+        async function handleReaction(storyId, type) {
+            if (!currentUsername) return;
+            const result = await toggleReactionApi(storyId, currentUsername, type);
+            // تحديث القصة في المصفوفة المحلية
+            const index = stories.findIndex(s => s.id === storyId);
+            if (index !== -1) stories[index] = result.story;
+            // تحديث حالة المستخدم المحلية
+            if (!userReactions[currentUsername]) userReactions[currentUsername] = {};
+            if (!userReactions[currentUsername][storyId]) userReactions[currentUsername][storyId] = {};
+            userReactions[currentUsername][storyId][type] = result.userReaction;
+            renderStories();
+        }
+
+        async function submitComment(storyId) {
+            const input = document.getElementById('commentInput-' + storyId);
+            if (!input || !input.value.trim()) return;
+            const updatedStory = await addCommentApi(storyId, currentUsername, input.value.trim());
+            const index = stories.findIndex(s => s.id === storyId);
+            if (index !== -1) stories[index] = updatedStory;
+            renderStories();
+        }
+
+        function toggleComments(storyId) {
+            const el = document.getElementById('comments-' + storyId);
+            if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function downloadStory(storyId) {
+            const story = stories.find(s => s.id === storyId);
+            if (story) {
+                const cleanName = story.name.replace(/\.json$/i, '').replace(/\s+/g, '_');
+                const blob = new Blob([JSON.stringify(story.data, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = cleanName + '.json';
+                a.click();
+            }
+        }
+
+        // ========== تسجيل الدخول والاسم ==========
+        function showMain() {
+            document.getElementById('welcomeOverlay').classList.add('hidden');
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('displayUsername').textContent = currentUsername;
+            loadAndRender();
+        }
+
+        if (currentUsername) showMain();
+
+        document.getElementById('enterBtn').addEventListener('click', () => {
+            const name = document.getElementById('usernameInput').value.trim();
+            if (!name) return alert('الرجاء إدخال اسم.');
+            currentUsername = name;
+            localStorage.setItem('community_username', name);
+            showMain();
+        });
+
+        document.getElementById('changeNameBtn').addEventListener('click', () => {
+            const newName = prompt('اسمك الجديد:', currentUsername);
+            if (newName && newName.trim()) {
+                currentUsername = newName.trim();
+                localStorage.setItem('community_username', currentUsername);
+                document.getElementById('displayUsername').textContent = currentUsername;
+                // تحديث تفاعلات محلية إن لزم
+            }
+        });
+
+        // ========== رفع قصة ==========
+        document.getElementById('openUploadBtn').addEventListener('click', () => {
+            document.getElementById('uploadModal').classList.remove('hidden');
+        });
+        document.getElementById('closeUploadModal').addEventListener('click', () => {
+            document.getElementById('uploadModal').classList.add('hidden');
+        });
+        document.getElementById('modalJsonFile').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            document.getElementById('fileNameDisplay').textContent = file ? '📄 ' + file.name : '';
+        });
+        document.getElementById('submitUploadBtn').addEventListener('click', async () => {
+            const name = document.getElementById('modalStoryName').value.trim();
+            const file = document.getElementById('modalJsonFile').files[0];
+            const desc = document.getElementById('modalDescription').value.trim();
+            if (!name || !file) return alert('أدخل الاسم واختر ملفاً.');
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const jsonData = JSON.parse(e.target.result);
+                    if (!jsonData.levels) return alert('ملف غير صالح.');
+                    const newStory = await uploadStory(name, currentUsername, jsonData);
+                    if (desc) {
+                        await addCommentApi(newStory.id, currentUsername, desc);
+                    }
+                    document.getElementById('uploadModal').classList.add('hidden');
+                    await loadAndRender();
+                    alert('تم النشر!');
+                } catch { alert('ملف JSON غير صالح.'); }
+            };
+            reader.readAsText(file);
+        });
+
+        // تحديث دوري خفيف (اختياري)
+        setInterval(loadAndRender, 15000);
+    </script>
+</body>
+</html>
